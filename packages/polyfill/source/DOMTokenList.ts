@@ -36,6 +36,18 @@ function normalizeTokens(tokens: string[]) {
   return tokens;
 }
 
+// Web IDL converts the `unsigned long` index argument before the lookup:
+// ToNumber, NaN and infinities become 0, fractions truncate toward zero, and
+// negative values wrap modulo 2^32.
+function toUnsignedLong(value: number) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return 0;
+
+  const integer = Math.trunc(number);
+  return ((integer % 2 ** 32) + 2 ** 32) % 2 ** 32;
+}
+
 export class DOMTokenList {
   readonly [index: number]: string;
   [OWNER_ELEMENT]: Element;
@@ -79,7 +91,7 @@ export class DOMTokenList {
   }
 
   item(index: number) {
-    return this[VALUE][index] ?? null;
+    return this[VALUE][toUnsignedLong(index)] ?? null;
   }
 
   contains(token: string) {
