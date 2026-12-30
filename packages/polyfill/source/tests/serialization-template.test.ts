@@ -60,6 +60,31 @@ describe('template parsing and serialization', () => {
     expect(template.outerHTML).toBe('<template></template>');
   });
 
+  it('clears template content when innerHTML is set to null', () => {
+    const template = window.document.createElement(
+      'template',
+    ) as HTMLTemplateElement;
+    template.innerHTML = '<span>content</span>';
+
+    template.innerHTML = null;
+
+    expect(template.innerHTML).toBe('');
+    expect(template.content.childNodes).toHaveLength(0);
+  });
+
+  it.each([
+    ['the string "null"', 'null', 'null'],
+    ['undefined', undefined, 'undefined'],
+  ])('keeps %s as template text', (_description, value, expected) => {
+    const template = window.document.createElement(
+      'template',
+    ) as HTMLTemplateElement;
+
+    template.innerHTML = value;
+
+    expect(template.innerHTML).toBe(expected);
+  });
+
   it('selects prefixed HTML template content by exact local name', () => {
     const template = window.document.createElementNS(
       HTML_NAMESPACE,

@@ -18,8 +18,10 @@ export class HTMLTemplateElement extends Element {
 
   set content(_) {}
 
-  set innerHTML(html) {
-    this.content.replaceChildren(parseHtml(String(html), this));
+  set innerHTML(html: any) {
+    this.content.replaceChildren(
+      parseHtml(html === null ? '' : String(html), this),
+    );
   }
 
   get innerHTML() {
